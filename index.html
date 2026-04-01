@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaaBooth - Professional Photobooth</title>
+  <!-- Phosphor Icons for UI icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- gif.js for GIF generation -->
+  <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- SCREEN 1: INTRO -->
+    <section id="screen-intro" class="screen active">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <h1 style="font-size: 4rem; color: #ff6b9e; text-shadow: 2px 2px 0px white;">CaaBooth</h1>
+        <p>Pengalaman photobooth digital premium Anda</p>
+        <button class="btn" onclick="navTo('screen-welcome')">
+          Mulai <i class="ph-bold ph-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: WELCOME -->
+    <section id="screen-welcome" class="screen">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(255,255,255,0.8); padding: 50px; border-radius: 24px; box-shadow: var(--shadow-md); max-width: 600px; margin: auto;">
+        <h2>Selamat Datang!</h2>
+        <p style="font-size: 1.25rem; font-weight: 600;">Anda memiliki 3 detik untuk setiap pose – tanpa pengulangan!</p>
+        <p>Photobooth ini mengambil foto berturut-turut sesuai tata letak pilihan Anda, jadi siapkan pose terbaik dan bersenang-senanglah!</p>
+        <p>Setelah sesi selesai, kustomisasi bingkai foto Anda, unduh versi digitalnya, dan bagikan keseruannya!</p>
+        
+        <div style="display: flex; gap: 20px; margin-top: 20px;">
+          <button class="btn btn-secondary" onclick="navTo('screen-intro')">Kembali</button>
+          <button class="btn" onclick="navTo('screen-layout')">
+            Lanjut <i class="ph-bold ph-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: LAYOUT SELECTION -->
+    <section id="screen-layout" class="screen">
+      <h2>Pilih tata letak</h2>
+      <p>Pilih tata letak untuk sesi foto Anda.</p>
+      
+      <div class="layout-grid" id="layout-grid">
+        <!-- Layout A -->
+        <div class="layout-card selected" data-layout="layout-a" onclick="selectLayout('layout-a')">
+          <div class="layout-preview-img" style="display: flex; flex-direction: column; gap: 5px;">
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+          </div>
+          <h3>Tata Letak A</h3>
+          <span>4 Pose</span>
+        </div>
+        <!-- Layout B -->
+        <div class="layout-card" data-layout="layout-b" onclick="selectLayout('layout-b')">
+          <div class="layout-preview-img" style="display: flex; flex-direction: column; gap: 5px;">
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+          </div>
+          <h3>Tata Letak B</h3>
+          <span>3 Pose</span>
+        </div>
+        <!-- Layout C -->
+        <div class="layout-card" data-layout="layout-c" onclick="selectLayout('layout-c')">
+          <div class="layout-preview-img" style="display: flex; flex-direction: column; gap: 5px;">
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+            <div style="flex:1; background:#ccc; border-radius:4px; width:100%"></div>
+          </div>
+          <h3>Tata Letak C</h3>
+          <span>2 Pose</span>
+        </div>
+        <!-- Layout grid 2x2 -->
+        <div class="layout-card" data-layout="layout-grid2x2" onclick="selectLayout('layout-grid2x2')">
+          <div class="layout-preview-img" style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 5px;">
+            <div style="background:#ccc; border-radius:4px; width:100%; height:100%;"></div>
+            <div style="background:#ccc; border-radius:4px; width:100%; height:100%;"></div>
+            <div style="background:#ccc; border-radius:4px; width:100%; height:100%;"></div>
+            <div style="background:#ccc; border-radius:4px; width:100%; height:100%;"></div>
+          </div>
+          <h3>Tata Letak Grid</h3>
+          <span>4 Pose Kotak</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 20px; margin-top: 20px;">
+        <button class="btn btn-secondary" onclick="navTo('screen-welcome')">Kembali</button>
+        <button class="btn" onclick="startCameraSession()">
+          Lanjut <i class="ph-bold ph-camera"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: CAPTURE -->
+    <section id="screen-capture" class="screen">
+      <div class="camera-ui-top">
+        <button class="btn btn-secondary" style="padding: 10px 20px; font-size: 1rem; background: rgba(255,255,255,0.8)" onclick="cancelSession()">Batal</button>
+        <div class="photo-counter" id="photo-counter">Foto 1 dari 4</div>
+      </div>
+      
+      <div class="camera-container" id="camera-container">
+        <video id="video-feed" autoplay playsinline></video>
+        <div class="countdown-overlay" id="countdown">3</div>
+        <div class="flash-overlay" id="flash"></div>
+
+        <!-- NEW CONTROLS -->
+        <div class="camera-controls-overlay" id="camera-controls">
+          <div class="control-group">
+            <label>Waktu</label>
+            <select id="timer-select" onchange="updateTimerSetting()">
+              <option value="3">3 Detik</option>
+              <option value="5">5 Detik</option>
+              <option value="10">10 Detik</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Filter</label>
+            <select id="filter-select" onchange="updateFilterSetting()">
+              <option value="none">Normal</option>
+              <option value="grayscale(100%)">Hitam Putih</option>
+              <option value="sepia(100%)">Sepia</option>
+              <option value="invert(100%)">Negatif</option>
+            </select>
+          </div>
+          <button class="btn" style="padding: 10px 20px; font-size: 1rem;" onclick="startCaptureSequence()">Ambil Foto <i class="ph-bold ph-camera"></i></button>
+        </div>
+      </div>
+      
+      <p style="margin-top: 30px; font-weight: 600;" id="camera-instructions">Pilih pengaturan Anda lalu klik "Ambil Foto" untuk memulai.</p>
+    </section>
+
+    <!-- SCREEN 5: RESULT & CUSTOMIZE -->
+    <section id="screen-result" class="screen">
+      <div class="result-layout">
+        
+        <!-- Main Preview -->
+        <main class="preview-area">
+          <h2 style="margin-bottom: 5px;">Pratinjau Foto</h2>
+          <p id="result-layout-label" style="margin-bottom: 20px;">Tata Letak: Tata Letak A (4 Foto)</p>
+          
+          <div class="canvas-wrapper" id="canvas-wrapper">
+            <canvas id="result-canvas"></canvas>
+            <!-- Draggable stickers will be appended here as overlays -->
+          </div>
+        </main>
+
+        <!-- Customization -->
+        <aside class="customization-panel">
+          <div class="action-buttons">
+            <button class="action-btn primary" onclick="downloadImage()">
+              <i class="ph-bold ph-download-simple"></i> Unduh Hasil Foto
+            </button>
+            <button class="action-btn" onclick="showQRModal()">
+              <i class="ph-bold ph-qr-code"></i> Unduh via Kode QR
+            </button>
+            <button class="action-btn" onclick="downloadGIF()">
+              <i class="ph-bold ph-gif"></i> Unduh Animasi GIF
+            </button>
+            <button class="action-btn" style="border-color: #ff6b9e; color: #ff6b9e; margin-top: 10px;" onclick="retakePhotos()">
+              <i class="ph-bold ph-arrows-clockwise"></i> Ambil Foto Baru
+            </button>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid #eee; margin: 5px 0;" />
+
+          <h3 style="font-size: 1.25rem;">Kustomisasi bingkai foto Anda</h3>
+          
+          <div class="custom-section">
+            <h4>Warna bingkai</h4>
+            <div class="color-picker" id="color-picker" style="margin-bottom: 10px;">
+              <!-- Colors will be generated via JS -->
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label for="custom-color-picker" style="font-size: 0.9rem; font-weight: 600;">Kustom:</label>
+              <input type="color" id="custom-color-picker" value="#ffffff" style="cursor: pointer; border: 1px solid #ccc; border-radius: 4px; padding: 0; width: 36px; height: 36px;" oninput="setCustomFrameColor(this.value)">
+            </div>
+          </div>
+
+          <div class="custom-section" style="flex-grow: 1;">
+            <h4>Stiker</h4>
+            <div class="stickers-grid" id="stickers-grid">
+              <!-- Stickers will be generated via JS -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Loader Overlay -->
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+    <h2 id="loader-text">Memproses...</h2>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div class="modal-overlay" id="qr-modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeQRModal()"><i class="ph-bold ph-x"></i></button>
+      <h2>Pindai untuk Mengunduh</h2>
+      <p>Pindai kode QR ini menggunakan kamera ponsel Anda untuk membuka dan menyimpan hasil foto.</p>
+      <img id="qr-image" src="" alt="Kode QR" />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
